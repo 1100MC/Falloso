@@ -152,7 +152,7 @@ h1{margin:8px 0 0;font:clamp(28px,9vw,52px)/1.2 "Press Start 2P",monospace;color
 <div class="ctl" id="fctl">
   <div class="mv" id="mv">
     <button id="m1">CAVALCIONI<span>30 secondi: lo guidi tu</span></button>
-    <button id="m2">SGAMBETTO<span>e placcaggio a terra</span></button>
+    <button id="m2">PLACCAGGIO<span>lo butti a terra</span></button>
   </div>
   <button class="ab" id="bM" hidden><b id="bMt">TIENITI!</b></button>
 </div>
@@ -183,7 +183,7 @@ h1{margin:8px 0 0;font:clamp(28px,9vw,52px)/1.2 "Press Start 2P",monospace;color
     <li>Due squadre da due, una sola porta. Primi a 3 gol.</li>
     <li>Almeno <b>3 passaggi</b> prima di poter tirare.</li>
     <li>Palla rubata? Si riporta a <b>metà campo</b>, poi si attacca.</li>
-    <li>Ogni contatto tra avversari diventa una lotta. <b>Sgambetto</b>: placcaggio a terra, chi vince prende la palla. <b>Cavalcioni</b>: sali sulle spalle dell'avversario e per 30 secondi lo guidi tu: corri sulle sue gambe e giochi la palla, lui è fuori gioco.</li>
+    <li>Ogni contatto tra avversari diventa una lotta. <b>Placcaggio</b>: ti tuffi addosso all'avversario e lo tieni a terra, chi vince prende la palla. <b>Cavalcioni</b>: sali sulle spalle dell'avversario e per 30 secondi lo guidi tu: corri sulle sue gambe e giochi la palla, lui è fuori gioco.</li>
     <li><b>Scivolata</b> (B quando non hai la palla): se l'avversario cade, la palla è libera. Se non cade o reagisce, si finisce in lotta. Lino piange, Andrea a volte la salta.</li>
     <li>Muovi sempre chi ha la palla della tua squadra.</li>
   </ul>
@@ -213,7 +213,7 @@ const CH=[
  {name:'Gustavo',num:4,tag:'Stoico e resistente. Incassa senza fare una piega.',skin:'#f0b080',hair:'#503000',legH:5,torH:6,bw:1,look:'beard',hp:180,spd:5.2,kick:15,acc:.06,pow:1,res:.5,mash:6.5,st:[3,2,5,2],mv:[.55,.45]},
  {name:'Michele',num:6,tag:'Pessimo calciatore, ma grande lottatore.',skin:'#d89860',hair:'#000000',legH:4,torH:6,bw:2,look:'bald',hp:120,spd:5.4,kick:9,acc:.6,pow:1.7,res:.85,mash:8,st:[1,5,3,3],mv:[.4,.6]},
  {name:'Lino',num:7,tag:'Al primo colpo piange. Ma tira bene.',skin:'#fcc8a8',hair:'#e45c10',legH:4,torH:5,bw:0,look:'curly',cry:true,hp:100,spd:6,kick:14,acc:.1,pow:1,res:1,mash:4,st:[4,2,1,4],mv:[.5,.5]},
- {name:'Andrea',num:9,tag:'Incredulo della dinamica. Scappa.',skin:'#f8b878',hair:'#7c4c00',legH:7,torH:6,bw:0,look:'quiff',flee:true,hp:80,spd:7.2,kick:12,acc:.12,pow:.6,res:1,mash:3,st:[3,1,2,5],mv:[.5,.5]}];
+ {name:'Andrea',num:9,tag:'Incredulo della dinamica. Ma combatte.',skin:'#f8b878',hair:'#7c4c00',legH:7,torH:6,bw:0,look:'quiff',flee:true,hp:80,spd:7.2,kick:12,acc:.12,pow:.6,res:1,mash:3,st:[3,1,2,5],mv:[.5,.5]}];
 const TM=[{name:'Tibie Rotte',shirt:'#f8b800',trim:'#000000',shorts:'#0058f8',sock:'#fcfcfc',css:'#f8b800'},{name:'Ginocchia Sbucciate',shirt:'#0058f8',trim:'#fcfcfc',shorts:'#fcfcfc',sock:'#0058f8',css:'#6ca8fc'}];
 const W=24,L=40,WIN=3,NEED=3;let SLOPE=3.2,FLD=0;
 const FIELDS=[{name:'Asilo di Cademario',desc:'Campo in pendenza. Una sola porta: il muro.',slope:1,goal:'wall'},{name:'Stadio di Pechino',desc:'Campo piatto, porta vera con la rete, tutto esaurito.',slope:0,goal:'net'}];
@@ -467,9 +467,7 @@ function startFight(a,b){
  F={h,e,m:0,st:'neutral',stT:0,t:0,cd:.4,aiT:.9+Math.random()*.7,tele:0,eMove:null,att:null,def:null,acc:0,end:0,lab:''};
  $('fnL').textContent=h.c.name.toUpperCase();$('fnR').textContent=e.c.name.toUpperCase();$('pL').src=portrait(ci(h),0);$('pR').src=portrait(ci(e),1);tug();
  $('mv').hidden=false;$('bM').hidden=true;
- if(e.c.flee){banner(e.c.name.toUpperCase()+' SCAPPA!','Incredulo della dinamica.',1.5);finish(h,e,'flee');return}
- if(h.c.flee){banner(h.c.name.toUpperCase()+' SCAPPA!','Non ci crede nemmeno lui. Palla a loro.',1.7);finish(e,h,'flee');return}
- banner('LOTTA!','Cavalcioni o sgambetto?',1.1)}
+ banner('LOTTA!',(h.c.flee||e.c.flee)?'Andrea non ci crede, ma combatte.':'Cavalcioni o placcaggio?',1.2)}
 function tug(){$('tug').style.width=(F.m+100)/2+'%'}
 function push(a,v){if(!F||F.end)return;F.m=Math.max(-100,Math.min(100,F.m+(a===F.h?v:-v)));tug();
  if(F.m>=100)finish(F.h,F.e,'win');else if(F.m<=-100)finish(F.e,F.h,'win')}
@@ -491,7 +489,7 @@ function fightTick(dt){
  if(st==='neutral'){
   if(F.tele>0){F.tele-=dt;if(F.tele<=0)move(F.e,F.eMove)}
   else{F.aiT-=dt;if(F.aiT<=0){const r=Math.random(),w=F.e.c.mv;F.eMove=r<w[0]?'c':'s';F.tele=.55;F.aiT=.9+Math.random()*.9}}}
- else if(st==='trip'){F.stT-=dt;if(F.stT<=0){F.st='pin';F.stT=2.8;popS('SGAMBETTO!',bw/2,bh*.3,'#fcfcfc');sfx(90,.2,'sawtooth',.08);if(!crycheck(F.att,F.def))push(F.att,24*F.att.c.pow*F.def.c.res)}}
+ else if(st==='trip'){F.stT-=dt;if(F.stT<=0){F.st='pin';F.stT=2.8;popS('PLACCAGGIO!',bw/2,bh*.3,'#fcfcfc');sfx(90,.2,'sawtooth',.08);if(!crycheck(F.att,F.def))push(F.att,24*F.att.c.pow*F.def.c.res)}}
  else if(st==='jump'){F.stT-=dt;if(F.stT<=0&&!crycheck(F.att,F.def)){F.end=1.4;F.w=F.att;F.l=F.def;F.how='ride';F.st='end';$('mv').hidden=true;$('bM').hidden=true;banner('A CAVALCIONI!',F.att.c.name+' guida '+F.def.c.name+' per 30 secondi.',1.8);sfx(700,.2,'triangle',.08)}}
  else if(st==='pin'){F.stT-=dt;push(F.att,9*F.att.c.pow*F.def.c.res*dt);
   const ai=F.att===F.h?F.def:F.att;F.acc+=dt*ai.c.mash;while(F.acc>=1){F.acc--;mash(ai)}
@@ -622,7 +620,7 @@ function renderFight(){
   if(F.how==='win'){X.fillStyle='#f8b800';for(let i=0;i<3;i++){const an=F.t*6+i*2.1;X.fillRect(pos(l)+Math.round(Math.cos(an)*8*sc),gy-10*sc+Math.round(Math.sin(an)*2*sc),2*sc,2*sc)}}}
  else if(st==='neutral'){S(h,'guard',hx,gy-bob*sc,false);
   if(F.tele>0){S(e,'crouch',ex,gy,true);if(Math.floor(F.t*10)%2){X.fillStyle='#d82800';X.font='16px "Press Start 2P"';X.textAlign='center';X.fillText('!',ex,gy-30*sc)}}else S(e,'guard',ex,gy-((bob+1)%2)*sc,true)}
- else if(st==='trip'){S(d,'guard',pos(d),gy,fl(d));S(a,'trip',pos(d)-dir(a)*12*sc,gy,fl(a))}
+ else if(st==='trip'){const k=1-F.stT/.35,x=pos(a)+(pos(d)-pos(a))*k*.85;S(d,'guard',pos(d),gy,fl(d));S(a,'tackle',x,gy-Math.round(Math.sin(k*Math.PI)*6*sc)-4*sc,fl(a))}
  else if(st==='pin'){const wig=Math.floor(F.t*12)%2;S(d,'down',pos(d),gy,fl(d));S(a,'tackle',pos(d)-dir(a)*2*sc+wig,gy-6*sc,fl(a))}
  else if(st==='jump'){const k=1-F.stT/.38,x=pos(a)+(pos(d)-pos(a))*k;S(d,'guard',pos(d),gy,fl(d));S(a,'jump',x,gy-Math.sin(k*Math.PI)*16*sc,fl(a))}
 }
